@@ -86,8 +86,10 @@ function kvl_proxy(string $url): void
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, max-age=0');
 
-    if ($raw === false || $code < 200 || $code >= 300) {
-        http_response_code($code >= 200 && $code < 600 ? $code : 502);
+    // Forward every upstream response verbatim, including 4xx/5xx JSON errors
+    // (the UI relies on those messages for login/validation failures).
+    if ($raw === false || $code === 0) {
+        http_response_code(502);
         echo json_encode(
             ['error' => 'Upstream unavailable', 'detail' => $error],
             JSON_UNESCAPED_UNICODE
