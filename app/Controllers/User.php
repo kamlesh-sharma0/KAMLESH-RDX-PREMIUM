@@ -347,9 +347,6 @@ class User extends BaseController
     {
         $user = $this->user;
 
-        if ($this->request->getPost('telegram_chat_form'))
-            return $this->telegram_link_owner();
-
         if (($user->level == 1) || ($user->level == 2)) 
         {
             if ($this->request->getPost('password_form'))
@@ -362,91 +359,13 @@ class User extends BaseController
         $user = $this->user;
         $validation = Services::validation();
 
-        helper('telegram');
-        $db = db_connect();
-        telegram_ensure_schema($db);
-
         $data = [
             'title' => 'Settings',
             'user' => $user,
             'time' => $this->time,
             'validation' => $validation,
-            'tg_link' => $db->table('telegram_links')->where('id_users', (int) $user->id_users)->get()->getRow(),
-            'tg_bot' => \App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'SRCWALA1_KEY_bot'),
         ];
         return view('User/settings', $data);
-    }
-
-    /**
-     * Owner-only: connect a Telegram chat ID to this panel account.
-     * The bot must have received /start from that chat at least once.
-     */
-    private function telegram_link_owner()
-    {
-        $user = $this->user;
-
-        if (! $user || (int) $user->level !== 1) {
-            return redirect()->back()->with('msgDanger', 'Owner access only.');
-        }
-
-        $chatId = trim((string) $this->request->getPost('telegram_chat_id'));
-
-        if (! preg_match('/^[0-9]{5,20}$/', $chatId)) {
-            return redirect()->back()->with('msgDanger', 'Chat ID sirf numbers me hona chahiye.');
-        }
-
-        $api = new \App\Libraries\TelegramApi();
-        if (! $api->isConfigured()) {
-            return redirect()->back()->with('msgDanger', 'Telegram bot server par set nahi hai.');
-        }
-
-        helper('telegram');
-        $db = db_connect();
-        telegram_ensure_schema($db);
-
-        $sent = $api->sendMessage(
-            $chatId,
-            "✅ <b>KAMLESH RDX PREMIUM</b>\n"
-            . "Owner chat connected.\n"
-            . 'Chat ID: <code>' . htmlspecialchars($chatId, ENT_QUOTES, 'UTF-8') . "</code>"
-        );
-
-        if (empty($sent['ok'])) {
-            return redirect()->back()->with(
-                'msgDanger',
-                'Bot is chat tak message nahi bhej paya. Pehle bot kholo aur Start dabao, phir Chat ID daalo.'
-            );
-        }
-
-        $now = date('Y-m-d H:i:s');
-
-        $db->transBegin();
-        try {
-            // One chat per owner and one owner per chat.
-            $db->table('telegram_links')->where('telegram_id', $chatId)->delete();
-            $db->table('telegram_links')->where('id_users', (int) $user->id_users)->delete();
-
-            $db->table('telegram_links')->insert([
-                'telegram_id'  => $chatId,
-                'id_users'     => (int) $user->id_users,
-                'username'     => (string) $user->username,
-                'linked_at'    => $now,
-                'fail_count'   => 0,
-                'last_fail_at' => null,
-                'last_text'    => null,
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ]);
-
-            $db->transCommit();
-        } catch (\Throwable $e) {
-            $db->transRollback();
-            log_message('error', 'Owner Telegram link failed: {message}', ['message' => $e->getMessage()]);
-
-            return redirect()->back()->with('msgDanger', 'Telegram link save nahi hua. Dobara try karo.');
-        }
-
-        return redirect()->to('settings#telegram')->with('msgSuccess', 'Telegram chat connect ho gaya.');
     }
 
     public function lib()

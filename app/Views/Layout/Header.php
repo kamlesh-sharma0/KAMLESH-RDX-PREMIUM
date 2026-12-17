@@ -297,7 +297,6 @@
                         </li>
                         <?php if ((int) $user->level === 1) : ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= site_url('settings') ?>#telegram"><i class="bi bi-telegram me-1"></i> Telegram</a>
                         </li>
                         <?php endif; ?>
                         <li class="nav-item">

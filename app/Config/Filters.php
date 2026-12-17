@@ -36,12 +36,11 @@ class Filters extends BaseConfig
 			'csrf' => [
 				'except' => [
 					'connect',
-					'telegram/webhook',
 				],
 			],
 			'auth' => [
 				'except' => [
-					'/', 'login', 'register', 'connect', 'telegram/webhook',
+					'/', 'login', 'register', 'connect',
 				]
 			],
 			// 'honeypot',

@@ -141,41 +141,6 @@
     }
 
 
-    /* Owner-only Telegram connection card */
-    .owner-tg-card {
-      background: linear-gradient(145deg, rgba(11, 18, 32, 0.98), rgba(6, 11, 22, 0.98)) !important;
-      border: 1px solid rgba(47, 128, 237, 0.35) !important;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 35px rgba(47, 128, 237, 0.12) !important;
-    }
-    .owner-tg-card .card-header {
-      background: linear-gradient(135deg, #2F80ED, #0B3B8C) !important;
-    }
-    .owner-tg-card .card-body { color: #F8FAFC; }
-    .owner-tg-card .form-label { color: #7BB8FF; }
-    .owner-tg-card .form-control {
-      background: rgba(8, 18, 38, 0.95);
-      color: #F8FAFC;
-      border: 1px solid rgba(47, 128, 237, 0.4);
-    }
-    .owner-tg-card .form-control::placeholder { color: #5E6675; }
-    .owner-tg-card .form-control:focus {
-      border-color: #60A5FA;
-      box-shadow: 0 0 0 0.2rem rgba(47, 128, 237, 0.2);
-    }
-    .owner-tg-status {
-      background: rgba(47, 128, 237, 0.1);
-      border: 1px dashed rgba(47, 128, 237, 0.4);
-      border-radius: 14px;
-      padding: 14px 18px;
-      word-break: break-word;
-    }
-    .owner-tg-help {
-      color: #8C93A3;
-      font-size: 0.9rem;
-      margin: 14px auto 0;
-      max-width: 520px;
-    }
-    .owner-tg-help li { margin-bottom: 4px; }
 </style>
 
 <div class="container py-5 animate__animated animate__fadeIn">
@@ -270,67 +235,6 @@
             </div>
         </div>
 
-        <?php if ((int) $user->level === 1) : ?>
-        <div class="col-12" id="telegram">
-            <div class="settings-card owner-tg-card animate__animated animate__fadeInUp">
-                <div class="card-header">
-                    <i class="bi bi-telegram me-2"></i> Telegram Bot (Owner)
-                </div>
-                <div class="card-body">
-                    <p class="text-center mb-3">
-                        Bot ko panel se connect karo. Ye card sirf owner role ko dikhta hai.
-                    </p>
-
-                    <div class="owner-tg-status mb-4 text-center">
-                        <?php if (! empty($tg_link)) : ?>
-                            ✅ Connected: <b><?= esc($tg_link->username) ?></b>
-                            <br><small>Chat ID: <code><?= esc($tg_link->telegram_id) ?></code></small>
-                        <?php else : ?>
-                            🔒 Abhi connect nahi hai.<br>
-                            <small>Bot kholo → Start dabao → apna Chat ID neeche daalo.</small>
-                        <?php endif; ?>
-                    </div>
-
-                    <?= form_open() ?>
-                    <input type="hidden" name="telegram_chat_form" value="1">
-
-                    <div class="mb-4">
-                        <label for="telegram_chat_id" class="form-label">Telegram Chat ID</label>
-                        <div class="input-group">
-                            <input type="text" inputmode="numeric" name="telegram_chat_id" id="telegram_chat_id"
-                                   class="form-control" placeholder="8607810430"
-                                   value="<?= old('telegram_chat_id') ?: esc($tg_link->telegram_id ?? '') ?>">
-                            <span class="input-icon">
-                                <i class="bi bi-telegram"></i>
-                            </span>
-                        </div>
-                        <small class="text-muted d-block mt-2 ms-2">
-                            Chat ID bot ke "Aapka Chat ID" message me milti hai.
-                        </small>
-                    </div>
-
-                    <button type="submit" class="btn btn-submit">
-                        <i class="bi bi-link-45deg me-2"></i> Connect Chat ID
-                    </button>
-                    <?= form_close() ?>
-
-                    <div class="text-center mt-3">
-                        <a href="https://t.me/<?= esc($tg_bot) ?>" target="_blank" rel="noopener"
-                           class="btn btn-sm btn-outline-info rounded-pill px-3">
-                            <i class="bi bi-telegram me-1"></i> Bot kholo
-                        </a>
-                    </div>
-
-                    <ol class="owner-tg-help">
-                        <li>Bot kholo aur <b>Start</b> dabao.</li>
-                        <li>Bot jo Chat ID bhejega wo copy karo.</li>
-                        <li>Yahan paste karke <b>Connect Chat ID</b> dabao.</li>
-                        <li>Uske baad bot ke buttons se referral aur permission chalao.</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
 
     </div>
 </div>
